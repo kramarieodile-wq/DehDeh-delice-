@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deh-Deh Délice — Jus Naturels d'Abidjan</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;0,700;1,300;1,600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green-deep: #1B3A2D;
+  --green-mid:  #2D6A4F;
+  --green-lite: #52B788;
+  --gold:       #F4A623;
+  --gold-dark:  #D4891A;
+  --cream:      #FDF6EC;
+  --warm:       #FAF0DC;
+  --orange:     #E76F1A;
+  --red:        #C0392B;
+  --teal:       #1ABC9C;
+  --violet:     #8E44AD;
+  --pink:       #E91E8C;
+  --text:       #1B2A1E;
+  --muted:      #6B7E6F;
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--cream);
+  font-family: 'Outfit', sans-serif;
+  color: var(--text);
+  overflow-x: hidden;
+}
+::selection { background: var(--gold); color: #fff; }
+
+/* ══ CURSOR ══ */
+* { cursor: none !important; }
+.cursor {
+  width: 12px; height: 12px;
+  background: var(--gold);
+  border-radius: 50%;
+  position: fixed; top:0; left:0;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%,-50%);
+  transition: transform .1s, width .25s, height .25s, background .25s;
+  mix-blend-mode: multiply;
+}
+.cursor-ring {
+  width: 36px; height: 36px;
+  border: 1.5px solid var(--green-mid);
+  border-radius: 50%;
+  position: fixed; top:0; left:0;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%,-50%);
+  transition: left .12s ease, top .12s ease, width .25s, height .25s;
+}
+.cursor.hover { width: 22px; height: 22px; background: var(--orange); }
+.cursor-ring.hover { width: 54px; height: 54px; border-color: var(--gold); }
+
+/* ══ NAVBAR ══ */
+.navbar {
+  position: fixed; top:0; left:0; right:0; z-index:800;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 3rem; height: 72px;
+  transition: background .4s, box-shadow .4s;
+}
+.navbar.scrolled {
+  background: rgba(27,58,45,0.96);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 2px 40px rgba(0,0,0,0.2);
+}
+.nav-logo {
+  display: flex; align-items: center; gap: .7rem;
+  text-decoration: none;
+}
+.nav-logo-icon { font-size: 1.8rem; }
+.nav-logo-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.5rem; font-weight: 700;
+  color: #fff; line-height: 1;
+}
+.nav-logo-text span { display: block; font-size: .65rem; font-weight: 300; letter-spacing: .25em; text-transform: uppercase; color: var(--gold); margin-top: 1px; }
+.nav-links { display: flex; align-items: center; gap: 2.5rem; list-style: none; }
+.nav-links a {
+  font-size: .8rem; font-weight: 500; letter-spacing: .12em;
+  text-transform: uppercase; color: rgba(255,255,255,.7);
+  text-decoration: none; position: relative; transition: color .2s;
+}
+.nav-links a::after { content:''; position:absolute; bottom:-4px; left:0; width:0; height:1.5px; background:var(--gold); transition:width .25s; }
+.nav-links a:hover { color:#fff; }
+.nav-links a:hover::after { width:100%; }
+.nav-right { display: flex; align-items: center; gap: .9rem; }
+.nav-cart-btn {
+  position: relative; background: var(--gold); border: none;
+  color: var(--green-deep); width: 46px; height: 46px; border-radius: 50%;
+  font-size: 1.1rem; display:flex; align-items:center; justify-content:center;
+  transition: transform .2s, box-shadow .2s;
+}
+.nav-cart-btn:hover { transform: scale(1.1); box-shadow: 0 6px 24px rgba(244,166,35,.5); }
+.cart-badge {
+  position: absolute; top:-5px; right:-5px;
+  background: var(--red); color: #fff;
+  font-size: .58rem; font-weight: 700;
+  width: 19px; height: 19px; border-radius: 50%;
+  display:flex; align-items:center; justify-content:center;
+  opacity:0; transform:scale(0); transition: opacity .2s, transform .2s;
+  border: 2px solid var(--cream);
+}
+.cart-badge.show { opacity:1; transform:scale(1); }
+.nav-admin { font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; color:rgba(255,255,255,.35); text-decoration:none; padding:.4rem .9rem; border:1px solid rgba(255,255,255,.15); border-radius:99px; transition:all .2s; }
+.nav-admin:hover { color:#fff; border-color:var(--gold); }
+.hamburger { display:none; flex-direction:column; gap:5px; background:none; border:none; padding:4px; }
+.hamburger span { display:block; width:24px; height:2px; background:#fff; border-radius:99px; transition:.3s; }
+@media(max-width:900px){ .nav-links{display:none;} .hamburger{display:flex;} .nav-admin{display:none;} }
+
+.mobile-nav {
+  display:none; position:fixed; top:72px; left:0; right:0;
+  background: var(--green-deep); z-index:790;
+  padding: 1.5rem 2rem;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+.mobile-nav.open { display:block; }
+.mobile-nav a { display:block; font-size:1rem; font-weight:500; letter-spacing:.1em; text-transform:uppercase; color:rgba(255,255,255,.7); text-decoration:none; padding:.85rem 0; border-bottom:1px solid rgba(255,255,255,.06); transition:color .2s; }
+.mobile-nav a:hover { color:var(--gold); }
+
+/* ══ HERO ══ */
+.hero {
+  min-height: 100vh;
+  background: var(--green-deep);
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+  padding-top: 72px;
+}
+.hero-bg-pattern {
+  position: absolute; inset:0;
+  background-image:
+    radial-gradient(circle at 15% 85%, rgba(82,183,136,.25) 0%, transparent 50%),
+    radial-gradient(circle at 85% 15%, rgba(244,166,35,.2) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(45,106,79,.3) 0%, transparent 60%);
+  animation: bgPulse 8s ease-in-out infinite alternate;
+}
+@keyframes bgPulse { from{opacity:.8;} to{opacity:1;} }
+.hero-grain {
+  position:absolute; inset:0; pointer-events:none; opacity:.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-size: 128px;
+}
+.hero-content {
+  position:relative; z-index:2;
+  text-align:center; padding: 2rem;
+  max-width: 900px;
+}
+.hero-tag {
+  display: inline-flex; align-items:center; gap:.5rem;
+  background: rgba(244,166,35,.15);
+  border: 1px solid rgba(244,166,35,.35);
+  color: var(--gold);
+  font-size: .72rem; letter-spacing:.2em; text-transform:uppercase;
+  padding: .45rem 1.2rem; border-radius: 99px;
+  margin-bottom: 2rem;
+  animation: fadeUp .8s ease both;
+}
+.hero-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(3.5rem, 11vw, 9rem);
+  font-weight: 700; line-height: .92;
+  color: #fff;
+  animation: fadeUp .8s .1s ease both;
+}
+.hero-title .accent {
+  display:block;
+  color: var(--gold);
+  font-style: italic;
+}
+.hero-title .outline {
+  display:block;
+  -webkit-text-stroke: 1.5px rgba(255,255,255,.5);
+  color: transparent;
+}
+.hero-desc {
+  font-size: 1.1rem; font-weight:300;
+  color: rgba(255,255,255,.6);
+  margin-top: 1.8rem; line-height: 1.8;
+  max-width: 540px; margin-left: auto; margin-right: auto;
+  animation: fadeUp .8s .2s ease both;
+}
+.hero-actions {
+  display:flex; align-items:center; justify-content:center;
+  gap: 1.2rem; margin-top: 2.8rem; flex-wrap: wrap;
+  animation: fadeUp .8s .3s ease both;
+}
+.btn-hero-main {
+  display:inline-flex; align-items:center; gap:.6rem;
+  padding: 1rem 2.2rem;
+  background: var(--gold); color: var(--green-deep);
+  font-family:'Outfit',sans-serif; font-size:.88rem; font-weight:600;
+  letter-spacing:.1em; text-transform:uppercase; text-decoration:none;
+  border-radius: 999px; border:none;
+  transition: transform .25s, box-shadow .25s;
+  box-shadow: 0 8px 32px rgba(244,166,35,.35);
+}
+.btn-hero-main:hover { transform:translateY(-3px); box-shadow:0 14px 40px rgba(244,166,35,.5); }
+.btn-hero-ghost {
+  display:inline-flex; align-items:center; gap:.6rem;
+  padding: 1rem 2.2rem;
+  background: transparent; color: #fff;
+  font-family:'Outfit',sans-serif; font-size:.88rem; font-weight:500;
+  letter-spacing:.1em; text-transform:uppercase; text-decoration:none;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255,255,255,.3);
+  transition: border-color .2s, background .2s;
+}
+.btn-hero-ghost:hover { border-color: var(--gold); background: rgba(244,166,35,.1); }
+
+.hero-scroll {
+  position:absolute; bottom:2.5rem; left:50%;
+  transform: translateX(-50%);
+  color: rgba(255,255,255,.4);
+  font-size:.65rem; letter-spacing:.25em; text-transform:uppercase;
+  display:flex; flex-direction:column; align-items:center; gap:.5rem;
+  animation: scrollBounce 2.5s ease-in-out infinite;
+  z-index:2;
+}
+.hero-scroll-line { width:1px; height:40px; background:linear-gradient(to bottom,rgba(255,255,255,.4),transparent); }
+@keyframes scrollBounce { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(8px)} }
+@keyframes fadeUp { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:translateY(0)} }
+
+/* ══ FLOATING FRUITS ══ */
+.fruits-float {
+  position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:1;
+}
+.fruit {
+  position:absolute; font-size:3.5rem;
+  opacity:.18; animation:fruitFloat linear infinite;
+  filter: blur(.5px);
+}
+@keyframes fruitFloat {
+  from{transform:translateY(100vh) rotate(0deg);}
+  to{transform:translateY(-150px) rotate(360deg);}
+}
+
+/* ══ ABOUT ══ */
+#apropos {
+  background: var(--warm);
+  padding: 7rem 2rem;
+  position:relative; overflow:hidden;
+}
+.about-deco {
+  position:absolute; top:-60px; right:-60px;
+  width:320px; height:320px; border-radius:50%;
+  background: radial-gradient(circle, rgba(82,183,136,.15), transparent 70%);
+}
+.about-deco2 {
+  position:absolute; bottom:-80px; left:-80px;
+  width:400px; height:400px; border-radius:50%;
+  background: radial-gradient(circle, rgba(244,166,35,.1), transparent 70%);
+}
+.about-inner {
+  max-width:1140px; margin:0 auto;
+  display:grid; grid-template-columns: 1fr 1.1fr;
+  gap:5rem; align-items:center;
+  position:relative; z-index:2;
+}
+.about-visual {
+  position:relative; display:flex; align-items:center; justify-content:center;
+}
+.about-emoji-wrap {
+  position:relative; width:300px; height:300px;
+  display:flex; align-items:center; justify-content:center;
+}
+.about-emoji-bg {
+  position:absolute; inset:0; border-radius:50%;
+  background: radial-gradient(circle, rgba(82,183,136,.2) 0%, rgba(27,58,45,.05) 70%);
+  border: 1.5px dashed rgba(82,183,136,.3);
+  animation: spinSlow 20s linear infinite;
+}
+@keyframes spinSlow { to{transform:rotate(360deg)} }
+.about-main-emoji { font-size:10rem; animation:floatBig 5s ease-in-out infinite; z-index:1; }
+@keyframes floatBig { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-16px) scale(1.04)} }
+.about-orb {
+  position:absolute; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:2rem;
+  background: var(--cream);
+  box-shadow: 0 8px 24px rgba(0,0,0,.1);
+  animation:floatOrb ease-in-out infinite;
+}
+.orb1 { width:64px;height:64px; top:-10px;right:20px; animation-duration:4s; }
+.orb2 { width:56px;height:56px; bottom:10px;left:10px; animation-duration:5s; animation-delay:-2s; }
+.orb3 { width:50px;height:50px; top:40%;right:-10px; animation-duration:3.5s; animation-delay:-1s; }
+@keyframes floatOrb { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+
+
+.section-badge {
+  display:inline-flex; align-items:center; gap:.4rem;
+  background: rgba(82,183,136,.12);
+  border:1px solid rgba(82,183,136,.25);
+  color:var(--green-mid);
+  font-size:.7rem; letter-spacing:.18em; text-transform:uppercase;
+  padding:.4rem 1rem; border-radius:99px;
+  margin-bottom:1.2rem;
+}
+.about-text h2 {
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(2.2rem,4vw,3.4rem);
+  font-weight:700; line-height:1.1; margin-bottom:1.2rem;
+}
+.about-text h2 em { font-style:italic; color:var(--green-mid); }
+.about-text p {
+  font-size:.95rem; color:var(--muted); line-height:1.9; margin-bottom:1rem;
+}
+.about-stats {
+  display:flex; gap:2rem; margin-top:2rem; flex-wrap:wrap;
+}
+.stat-box {
+  background:#fff; border-radius:16px;
+  padding:1.1rem 1.4rem;
+  box-shadow: 0 4px 20px rgba(0,0,0,.06);
+  border-left: 3px solid var(--gold);
+  min-width:100px;
+}
+.stat-num { font-family:'Cormorant Garamond',serif; font-size:2rem; font-weight:700; color:var(--gold); }
+.stat-label { font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-top:.2rem; }
+
+@media(max-width:768px){
+  .about-inner{grid-template-columns:1fr; gap:3rem;}
+  .about-visual{display:none;}
+}
+
+/* ══ PRODUCTS ══ */
+#produits {
+  background: var(--cream);
+  padding-bottom: 7rem;
+}
+.section-header {
+  text-align:center;
+  padding:6rem 2rem 3rem;
+}
+.section-header h2 {
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(2.4rem,5vw,3.8rem);
+  font-weight:700;
+}
+.section-header p { color:var(--muted); margin-top:.7rem; font-size:.95rem; }
+.divider-leaf {
+  display:flex; align-items:center; gap:.8rem;
+  justify-content:center; margin:1.2rem 0;
+}
+.divider-leaf::before,.divider-leaf::after { content:''; flex:1; max-width:80px; height:1.5px; background:linear-gradient(to right, transparent,var(--green-lite)); }
+.divider-leaf::after { background:linear-gradient(to left, transparent,var(--green-lite)); }
+
+.products-grid {
+  display:grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px,1fr));
+  gap:2rem;
+  max-width:1320px; margin:0 auto; padding:0 2rem;
+}
+
+/* CARD */
+.card {
+  background:#fff;
+  border-radius:24px;
+  overflow:hidden;
+  box-shadow: 0 2px 20px rgba(0,0,0,.06);
+  transition: transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s;
+  position:relative;
+  animation: cardReveal .6s ease both;
+}
+@keyframes cardReveal { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+.card:hover { transform:translateY(-10px) scale(1.015); box-shadow:0 20px 60px rgba(0,0,0,.13); }
+
+.card-visual {
+  position:relative; height:210px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:6rem; overflow:hidden;
+}
+.card-visual-bg {
+  position:absolute; inset:0; opacity:.15;
+  transition:opacity .3s;
+}
+.card:hover .card-visual-bg { opacity:.25; }
+.card-emoji {
+  position:relative; z-index:1;
+  filter:drop-shadow(0 12px 24px rgba(0,0,0,.2));
+  transition:transform .4s cubic-bezier(.22,1,.36,1);
+}
+.card:hover .card-emoji { transform:scale(1.18) rotate(-6deg); }
+
+.card-badge {
+  position:absolute; top:1rem; left:1rem; z-index:2;
+  font-size:.62rem; font-weight:600; letter-spacing:.1em; text-transform:uppercase;
+  padding:.3rem .8rem; border-radius:99px;
+}
+.cb-hot  { background:var(--orange); color:#fff; }
+.cb-new  { background:var(--green-lite); color:#fff; }
+.cb-bio  { background:var(--green-mid); color:#fff; }
+.cb-sale { background:var(--violet); color:#fff; }
+
+.card-body { padding:1.5rem 1.8rem 1.8rem; }
+.card-cat { font-size:.65rem; letter-spacing:.2em; text-transform:uppercase; color:#b0bdb3; margin-bottom:.35rem; }
+.card-name { font-family:'Cormorant Garamond',serif; font-size:1.45rem; font-weight:700; line-height:1.1; margin-bottom:.5rem; }
+.card-desc { font-size:.83rem; color:var(--muted); line-height:1.65; margin-bottom:1.2rem; }
+.card-footer { display:flex; align-items:center; justify-content:space-between; }
+.card-price { font-family:'Cormorant Garamond',serif; font-size:1.5rem; font-weight:700; }
+.card-price small { font-family:'Outfit',sans-serif; font-size:.72rem; font-weight:400; color:#aaa; margin-left:.2rem; }
+.add-btn {
+  width:44px; height:44px; border-radius:50%; border:none;
+  color:#fff; font-size:1.4rem; display:flex; align-items:center; justify-content:center;
+  transition:transform .2s, box-shadow .2s;
+}
+.add-btn:hover { transform:scale(1.12); }
+
+/* card accent colors */
+.card[data-c="orange"] .card-price{color:var(--orange)} .card[data-c="orange"] .add-btn{background:var(--orange);box-shadow:0 4px 16px rgba(231,111,26,.4)}
+.card[data-c="lime"]   .card-price{color:#57A639}        .card[data-c="lime"]   .add-btn{background:#57A639;box-shadow:0 4px 16px rgba(87,166,57,.4)}
+.card[data-c="red"]    .card-price{color:var(--red)}     .card[data-c="red"]    .add-btn{background:var(--red);box-shadow:0 4px 16px rgba(192,57,43,.4)}
+.card[data-c="teal"]   .card-price{color:var(--teal)}    .card[data-c="teal"]   .add-btn{background:var(--teal);box-shadow:0 4px 16px rgba(26,188,156,.4)}
+.card[data-c="violet"] .card-price{color:var(--violet)}  .card[data-c="violet"] .add-btn{background:var(--violet);box-shadow:0 4px 16px rgba(142,68,173,.4)}
+.card[data-c="pink"]   .card-price{color:var(--pink)}    .card[data-c="pink"]   .add-btn{background:var(--pink);box-shadow:0 4px 16px rgba(233,30,140,.4)}
+.card[data-c="gold"]   .card-price{color:var(--gold-dark)} .card[data-c="gold"] .add-btn{background:var(--gold);box-shadow:0 4px 16px rgba(244,166,35,.4)}
+.card[data-c="green"]  .card-price{color:var(--green-mid)} .card[data-c="green"] .add-btn{background:var(--green-mid);box-shadow:0 4px 16px rgba(45,106,79,.4)}
+
+.card:nth-child(1){animation-delay:.05s} .card:nth-child(2){animation-delay:.10s}
+.card:nth-child(3){animation-delay:.15s} .card:nth-child(4){animation-delay:.20s}
+.card:nth-child(5){animation-delay:.25s} .card:nth-child(6){animation-delay:.30s}
+.card:nth-child(7){animation-delay:.35s} .card:nth-child(8){animation-delay:.40s}
+
+/* ══ MARQUEE BAND ══ */
+.marquee-band {
+  background: var(--green-deep);
+  padding: .85rem 0;
+  overflow:hidden; white-space:nowrap;
+}
+.marquee-inner {
+  display:inline-flex; gap:3rem;
+  animation: marqueeScroll 22s linear infinite;
+}
+.marquee-item {
+  font-size:.75rem; letter-spacing:.2em; text-transform:uppercase;
+  color: rgba(255,255,255,.55); display:flex; align-items:center; gap:.6rem;
+}
+.marquee-item .dot { width:5px;height:5px; border-radius:50%; background:var(--gold); flex-shrink:0; }
+@keyframes marqueeScroll { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+/* ══ RÉSERVATION ══ */
+#reservation {
+  background: var(--warm);
+  padding: 7rem 2rem;
+  position:relative; overflow:hidden;
+}
+.reserv-deco {
+  position:absolute; top:-100px; right:-100px;
+  width:500px; height:500px; border-radius:50%;
+  background:radial-gradient(circle,rgba(82,183,136,.08),transparent 70%);
+  pointer-events:none;
+}
+.reserv-inner {
+  max-width:760px; margin:0 auto;
+  background:#fff; border-radius:32px;
+  padding:3.5rem 4rem;
+  box-shadow: 0 12px 60px rgba(0,0,0,.08);
+  position:relative; z-index:2;
+}
+@media(max-width:600px){ .reserv-inner{padding:2.2rem 1.6rem;} }
+.reserv-inner .section-header { padding:0 0 2.5rem; }
+
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:1.2rem 1.8rem; }
+.form-field { display:flex; flex-direction:column; gap:.4rem; }
+.form-field.full { grid-column:1/-1; }
+.form-field label { font-size:.7rem; font-weight:600; letter-spacing:.15em; text-transform:uppercase; color:var(--muted); }
+.form-field input,
+.form-field select,
+.form-field textarea {
+  width:100%; padding:.9rem 1.1rem;
+  border:1.5px solid #e5ede8; border-radius:12px;
+  font-family:'Outfit',sans-serif; font-size:.9rem;
+  color:var(--text); background:var(--cream); outline:none;
+  transition:border-color .2s, box-shadow .2s;
+}
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+  border-color:var(--green-mid);
+  box-shadow:0 0 0 3px rgba(45,106,79,.1);
+}
+.form-field textarea { resize:vertical; min-height:100px; }
+.form-field input::placeholder, .form-field textarea::placeholder { color:#c0cdc4; }
+
+.btn-submit {
+  width:100%; margin-top:2rem;
+  padding:1.1rem;
+  background:var(--green-deep); color:#fff;
+  border:none; border-radius:14px;
+  font-family:'Outfit',sans-serif; font-size:.9rem; font-weight:600;
+  letter-spacing:.12em; text-transform:uppercase;
+  display:flex; align-items:center; justify-content:center; gap:.6rem;
+  transition:background .2s, transform .2s, box-shadow .2s;
+  box-shadow: 0 6px 24px rgba(27,58,45,.2);
+}
+.btn-submit:hover { background:var(--green-mid); transform:translateY(-2px); box-shadow:0 10px 30px rgba(45,106,79,.3); }
+
+.form-success { display:none; text-align:center; padding:1.5rem 0; }
+.success-icon { font-size:4rem; }
+.form-success h3 { font-family:'Cormorant Garamond',serif; font-size:1.8rem; font-weight:700; margin:.8rem 0 .4rem; }
+.form-success p { color:var(--muted); font-size:.9rem; line-height:1.7; }
+.resv-code {
+  display:inline-block; margin-top:1rem;
+  background:var(--cream); border:1.5px dashed var(--gold);
+  padding:.55rem 1.4rem; border-radius:10px;
+  font-size:.88rem; font-weight:600; color:var(--gold-dark);
+  letter-spacing:.1em;
+}
+.btn-new-resv {
+  margin-top:1.4rem;
+  padding:.8rem 2rem; border:1.5px solid var(--green-deep);
+  border-radius:12px; background:none; font-family:'Outfit',sans-serif;
+  font-size:.85rem; font-weight:500;
+  transition:all .2s;
+}
+.btn-new-resv:hover { background:var(--green-deep); color:#fff; }
+
+@media(max-width:600px){ .form-row{grid-template-columns:1fr;} }
+
+/* ══ CONTACT STRIP ══ */
+.contact-strip {
+  background:var(--green-deep);
+  padding:4rem 2rem;
+  text-align:center;
+}
+.contact-strip h3 {
+  font-family:'Cormorant Garamond',serif;
+  font-size:2.2rem; font-weight:700; color:#fff;
+  margin-bottom:.6rem;
+}
+.contact-strip p { color:rgba(255,255,255,.55); font-size:.9rem; margin-bottom:2rem; }
+.contact-cards {
+  display:flex; align-items:center; justify-content:center;
+  gap:1.5rem; flex-wrap:wrap;
+  max-width:700px; margin:0 auto;
+}
+.contact-card {
+  background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:16px; padding:1.2rem 1.8rem;
+  display:flex; align-items:center; gap:.8rem;
+  color:#fff; text-decoration:none;
+  font-size:.88rem; transition:background .2s, border-color .2s;
+  min-width:180px; justify-content:center;
+}
+.contact-card:hover { background:rgba(244,166,35,.15); border-color:var(--gold); color:var(--gold); }
+.contact-card .icon { font-size:1.3rem; }
+
+/* ══ FOOTER ══ */
+footer {
+  background:#0F2018;
+  padding:3rem 2rem;
+  text-align:center;
+  border-top:1px solid rgba(255,255,255,.06);
+}
+.footer-logo {
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.8rem; font-weight:700; color:#fff; margin-bottom:.5rem;
+}
+.footer-logo em { color:var(--gold); font-style:italic; }
+footer p { color:rgba(255,255,255,.3); font-size:.8rem; margin-top:.4rem; }
+.footer-links { display:flex; justify-content:center; gap:2rem; margin:1.2rem 0; flex-wrap:wrap; }
+.footer-links a { color:rgba(255,255,255,.4); text-decoration:none; font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; transition:color .2s; }
+.footer-links a:hover { color:var(--gold); }
+
+/* ══ CART DRAWER ══ */
+.overlay { position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:850;opacity:0;pointer-events:none;transition:opacity .3s; }
+.overlay.open { opacity:1;pointer-events:all; }
+.cart-drawer {
+  position:fixed; top:0; right:0;
+  width:min(430px,100vw); height:100vh;
+  background:#fff; z-index:860;
+  display:flex; flex-direction:column;
+  transform:translateX(100%);
+  transition:transform .4s cubic-bezier(.22,1,.36,1);
+  box-shadow:-16px 0 60px rgba(0,0,0,.2);
+}
+.cart-drawer.open { transform:translateX(0); }
+.cart-hd {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:1.6rem 2rem;
+  border-bottom:1px solid #edf2ef;
+  background:var(--green-deep);
+  color:#fff;
+}
+.cart-hd h3 { font-family:'Cormorant Garamond',serif; font-size:1.4rem; font-weight:700; }
+.cart-hd-close { background:none;border:none;color:rgba(255,255,255,.6);font-size:1.4rem;transition:color .2s; }
+.cart-hd-close:hover { color:#fff; }
+.cart-body { flex:1; overflow-y:auto; padding:1.4rem 2rem; }
+.cart-empty-state { display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:1rem;color:#b0bdb3;text-align:center; }
+.cart-empty-state .ei { font-size:4rem; }
+.cart-empty-state p { font-size:.88rem; }
+.cart-item-row {
+  display:flex; align-items:center; gap:1rem;
+  padding:1rem 0; border-bottom:1px solid #f0f5f2;
+  animation:fadeUp .3s ease;
+}
+.ci-emoji { font-size:2.5rem; flex-shrink:0; }
+.ci-info { flex:1; }
+.ci-name { font-family:'Cormorant Garamond',serif; font-size:1.05rem; font-weight:700; }
+.ci-price { font-size:.8rem; color:var(--gold-dark); margin-top:.1rem; }
+.ci-qty { display:flex; align-items:center; gap:.5rem; }
+.ci-qty-btn {
+  width:28px;height:28px;border-radius:50%;border:1.5px solid #d8e6dc;
+  background:#fff;font-size:1rem;display:flex;align-items:center;justify-content:center;
+  transition:all .15s; color:var(--green-deep);
+}
+.ci-qty-btn:hover { background:var(--green-mid);border-color:var(--green-mid);color:#fff; }
+.ci-qty-num { font-weight:600;min-width:20px;text-align:center;font-size:.9rem; }
+.cart-ft {
+  padding:1.4rem 2rem 2rem;
+  border-top:1px solid #edf2ef;
+}
+.cart-total-row { display:flex;justify-content:space-between;align-items:baseline;margin-bottom:1.2rem; }
+.ctl { font-size:.75rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted); }
+.cta-v { font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:700;color:var(--green-deep); }
+.btn-checkout {
+  width:100%; padding:1rem;
+  background:var(--green-deep); color:#fff; border:none; border-radius:14px;
+  font-family:'Outfit',sans-serif; font-size:.88rem; font-weight:600;
+  letter-spacing:.1em; text-transform:uppercase;
+  transition:background .2s, transform .2s;
+}
+.btn-checkout:hover { background:var(--green-mid); transform:translateY(-2px); }
+.btn-clear { width:100%;margin-top:.7rem;padding:.7rem;background:none;border:1.5px solid #dde8df;border-radius:12px;font-family:'Outfit',sans-serif;font-size:.8rem;color:#a0b0a5;transition:all .2s; }
+.btn-clear:hover { border-color:var(--red);color:var(--red); }
+
+/* ══ TOAST ══ */
+.toast {
+  position:fixed; bottom:2rem; left:50%; transform:translateX(-50%) translateY(120%);
+  background:var(--green-deep); color:#fff;
+  padding:.9rem 2rem; border-radius:50px;
+  font-size:.88rem; font-weight:500;
+  box-shadow:0 8px 32px rgba(0,0,0,.25);
+  z-index:2000; opacity:0;
+  transition:transform .4s cubic-bezier(.22,1,.36,1), opacity .4s;
+  white-space:nowrap;
+  border:1px solid rgba(255,255,255,.1);
+}
+.toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
+
+@media(max-width:600px){
+  .products-grid{grid-template-columns:1fr 1fr;gap:1rem;padding:0 1rem;}
+  .card-visual{height:160px;font-size:4.5rem;}
+  .navbar{padding:0 1.2rem;}
+}
+@media(max-width:380px){ .products-grid{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <a href="#hero" class="nav-logo">
+    <span class="nav-logo-icon">🥤</span>
+    <div class="nav-logo-text">
+      Deh-Deh Délice
+      <span>Jus Naturels · Abidjan</span>
+    </div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#apropos">À Propos</a></li>
+    <li><a href="#produits">Nos Jus</a></li>
+    <li><a href="#reservation">Réservation</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-right">
+    <a href="ddd-admin.html" class="nav-admin" target="_blank">⚙ Admin</a>
+    <button class="nav-cart-btn" onclick="toggleCart()">
+      🛒<span class="cart-badge" id="cartBadge">0</span>
+    </button>
+    <button class="hamburger" onclick="toggleMobile()">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+<div class="mobile-nav" id="mobileNav">
+  <a href="#apropos"    onclick="closeMobile()">À Propos</a>
+  <a href="#produits"   onclick="closeMobile()">Nos Jus</a>
+  <a href="#reservation" onclick="closeMobile()">Réservation</a>
+  <a href="#contact"    onclick="closeMobile()">Contact</a>
+  <a href="ddd-admin.html" target="_blank" onclick="closeMobile()">⚙ Admin Panel</a>
+</div>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-bg-pattern"></div>
+  <div class="hero-grain"></div>
+  <div class="fruits-float" id="fruitsFloat"></div>
+  <div class="hero-content">
+    <div class="hero-tag">🌿 100% Naturel · Pressé à froid · Fait à Abidjan</div>
+    <h1 class="hero-title">
+      Deh-Deh
+      <em class="accent">Délice</em>
+      <span class="outline">Jus Naturels</span>
+    </h1>
+    <p class="hero-desc">Des jus pressés à la commande, préparés avec les meilleurs fruits frais de Côte d'Ivoire. Zéro conservateur, zéro compromis — juste la nature dans votre verre.</p>
+    <div class="hero-actions">
+      <a href="#produits" class="btn-hero-main">🍊 Découvrir nos jus</a>
+      <a href="#reservation" class="btn-hero-ghost">📅 Réserver une table</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span>Scroller</span>
+    <div class="hero-scroll-line"></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-band">
+  <div class="marquee-inner" id="marqueeInner"></div>
+</div>
+
+<!-- À PROPOS -->
+<section id="apropos">
+  <div class="about-deco"></div>
+  <div class="about-deco2"></div>
+  <div class="about-inner">
+    <div class="about-visual">
+      <div class="about-emoji-wrap">
+        <div class="about-emoji-bg"></div>
+        <span class="about-main-emoji">🍊</span>
+        <div class="about-orb orb1">🥭</div>
+        <div class="about-orb orb2">🍓</div>
+        <div class="about-orb orb3">🍋</div>
+      </div>
+    </div>
+    <div class="about-text">
+      <div class="section-badge">🌱 Notre Histoire</div>
+      <h2>Une passion <em>locale</em>,<br>des saveurs <em>authentiques</em>.</h2>
+      <p>Fondée à Abidjan avec un seul objectif : vous offrir le meilleur de la nature ivoirienne dans chaque gorgée. Chez <strong>Deh-Deh Délice</strong>, chaque fruit est soigneusement sélectionné auprès des producteurs locaux chaque matin.</p>
+      <p>Nos jus sont pressés à la commande, sans additifs, sans colorants, sans compromis sur la qualité. Parce que vous méritez l'authenticité dans votre verre.</p>
+      <div class="about-stats">
+        <div class="stat-box"><div class="stat-num">8+</div><div class="stat-label">Saveurs</div></div>
+        <div class="stat-box"><div class="stat-num">100%</div><div class="stat-label">Naturel</div></div>
+        <div class="stat-box"><div class="stat-num">5k+</div><div class="stat-label">Clients</div></div>
+        <div class="stat-box"><div class="stat-num">3ans</div><div class="stat-label">D'expérience</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section id="produits">
+  <div class="section-header">
+    <div class="section-badge">🍹 Notre Carte</div>
+    <h2>Nos Jus du Moment</h2>
+    <div class="divider-leaf">🍃</div>
+    <p>Frais, naturels, pressés avec amour chaque matin</p>
+  </div>
+  <div class="products-grid">
+
+    <div class="card" data-c="orange" data-name="Orange Soleil" data-price="1500" data-emoji="🍊">
+      <div class="card-visual">
+        <div class="card-visual-bg" style="background:radial-gradient(circle at 60% 40%,#E76F1A,transparent 65%)"></div>
+        <div class="card-emoji">🍊</div>
+      </div>
+      <span class="card-badge cb-hot">⭐ Bestseller</span>
+      <div class="card-body">
+        <p class="card-cat">Agrumes</p>
+        <h3 class="card-name">Orange Soleil</h3>
+        <p class="card-desc">Pur jus d'orange pressé à la main, doux et gorgé de vitamine C naturelle.</p>
+        <div class="card-footer">
+          <div class="card-price">1 500 <small>FCFA / 50cl</small></div>
+          <button class="add-btn" onclick="addToCart(this)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-c="lime" data-name="Mango Fever" data-price="1800" data-emoji="🥭">
+      <div class="card-visual">
+        <div class="card-visual-bg" style="background:radial-gradient(circle at 40% 60%,#57A639,transparent 65%)"></div>
+        <div class="card-emoji">🥭</div>
+      </div>
+      <span class="card-badge cb-new">✨ Nouveau</span>
+      <div class="card-body">
+        <p class="card-cat">Tropical</p>
+        <h3 class="card-name">Mango Fever</h3>
+        <p class="card-desc">Mangue bien mûre mixée avec une touche de citron vert pétillant.</p>
+        <div class="card-footer">
+          <div class="card-price">1 800 <small>FCFA / 50cl</small></div>
+          <button class="add-btn" onclick="addToCart(this)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-c="red" data-name="Pastèque Fraîche" data-price="1200" data-emoji="🍉">
+      <div class="card-visual">
+        <div class="card-visual-bg" style="background:radial-gradient(circle at 50% 50%,#C0392B,transparent 65%)"></div>
+        <div class="card-emoji">🍉</div>
+      </div>
+      <div class="card-body">
+        <p class="card-cat">Rafraîchissant</p>
+        <h3 class="card-name">Pastèque Fraîche</h3>
+        <p class="card-desc">Pastèque fraîche sans pépins, légère et ultra-hydratante pour les grosses chaleurs.</p>
+        <div class="card-footer">
+          <div class="card-price">1 200 <small>FCFA / 50cl</small></div>
+          <button class="add-btn" onclick="addToCart(this)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-c="teal" data-name="Ananas Détox" data-price="1600" data-emoji="🍍">
+      <div class="card-visual">
+        <div class="card-visual-bg" style="background:radial-gradient(circle at 60% 40%,#1ABC9C,transparent 65%)"></div>
+        <div class="card-emoji">🍍</div>
+      </div>
+      <span class="card-badge cb-bio">🌿 Détox</span>
+      <div class="card-body">
+        <p class="card-cat">Tropical</p>
+        <h3 class="card-name">Ananas Détox</h3>
+        <p class="card-desc">Ananas pressé avec gingembre frais et menthe, purifiant et tonique.</p>
+        <div class="card-footer">
+          <div class="card-price">1 600 <small>FCFA / 50cl</small></div>
+          <button class="add-btn" onclick="addToCart(this)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-c="violet" data-name="Raisin Noir" data-price="2000" data-emoji="🍇">
+      <div class="card-visual">
+        <div class="card-visual-bg" style="background:radial-gradient(circle at 50% 40%,#8E44AD,transparent 65%)"></div>
+        <div class="card-emoji">🍇</div>
+      </div>
+      <div class="card-body">
+        <p class="card-cat">Antioxydant</p>
+        <h3 class="card-name">Raisin Noir</h3>
+        <p class="card-desc">Jus de raisin noir riche en polyphénols, profond, velouté et bienfaisant.</p>
+        <div class="card-footer">
+          <div class="card-price">2 000 <small>FCFA / 50cl</small></div>
+          <button class="add-btn" onclick="addToCart(this)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-c="pink" data-name="Fraise Velvet" data-price="2200" data-emoji="🍓">
+      <div class="card-visual">
+        <div class="card-visual-bg" style="background:radial-gradient(circle at 40% 40%,#E91E8C,transparent 65%)"></div>
+        <div class="card-emoji">🍓</div>
+      </div>
+      <span class="card-badge cb-hot">💖 Coup de cœur</span>
+      <div class="card-body">
+        <p class="card-cat">Fruitier</p>
+        <h3 class="card-name">Fraise Velvet</h3>
+        <p class="card-desc">Fraises des champs mixées avec un soupçon de lait de coco — onctueux et gourmand.</p>
+        <div class="card-footer">
+          <div class="card-price">2 200 <small>FCFA / 50cl</small></div>
+          <button class="add-btn" onclick="addToCart(this)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-c="gold" data-name="Citron Boost" data-price="1000" data-emoji="🍋">
+      <div class="card-visual">
+        <div class="card-visual-bg" style="background:radial-gradient(circle at 55% 45%,#F4A623,transparent 65%)"></div>
+        <div class="card-emoji">🍋</div>
+      </div>
+      <div class="card-body">
+        <p class="card-cat">Énergisant</p>
+        <h3 class="card-name">Citron Boost</h3>
+        <p class="card-desc">Citron pressé, curcuma et miel pur — le shot de vitalité du matin par excellence.</p>
+        <div class="card-footer">
+          <div class="card-price">1 000 <small>FCFA / 25cl</small></div>
+          <button class="add-btn" onclick="addToCart(this)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" data-c="green" data-name="Kiwi Zen" data-price="1900" data-emoji="🥝">
+      <div class="card-visual">
+        <div class="card-visual-bg" style="background:radial-gradient(circle at 50% 50%,#2D6A4F,transparent 65%)"></div>
+        <div class="card-emoji">🥝</div>
+      </div>
+      <span class="card-badge cb-new">🌟 Édition limitée</span>
+      <div class="card-body">
+        <p class="card-cat">Green & Sain</p>
+        <h3 class="card-name">Kiwi Zen</h3>
+        <p class="card-desc">Kiwi, épinard frais et concombre — une fraîcheur végétale absolue et revigorante.</p>
+        <div class="card-footer">
+          <div class="card-price">1 900 <small>FCFA / 50cl</small></div>
+          <button class="add-btn" onclick="addToCart(this)">+</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- RÉSERVATION -->
+<section id="reservation">
+  <div class="reserv-deco"></div>
+  <div class="reserv-inner">
+    <div class="section-header">
+      <div class="section-badge">📅 Réservation</div>
+      <h2>Réserver votre Table</h2>
+      <div class="divider-leaf">🌿</div>
+      <p>Garantissez votre place pour une expérience fraîcheur inoubliable chez Deh-Deh Délice</p>
+    </div>
+
+    <div id="reservForm">
+      <div class="form-row">
+        <div class="form-field">
+          <label>Prénom *</label>
+          <input type="text" id="f-fname" placeholder="Kouamé">
+        </div>
+        <div class="form-field">
+          <label>Nom *</label>
+          <input type="text" id="f-lname" placeholder="Yao">
+        </div>
+        <div class="form-field">
+          <label>Date *</label>
+          <input type="date" id="f-date">
+        </div>
+        <div class="form-field">
+          <label>Heure *</label>
+          <input type="time" id="f-time">
+        </div>
+        <div class="form-field">
+          <label>Nombre de personnes</label>
+          <select id="f-people">
+            <option>1 personne</option>
+            <option selected>2 personnes</option>
+            <option>3 personnes</option>
+            <option>4 personnes</option>
+            <option>5+ personnes</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Téléphone *</label>
+          <input type="tel" id="f-phone" placeholder="+225 07 00 00 00 00">
+        </div>
+        <div class="form-field full">
+          <label>Email</label>
+          <input type="email" id="f-email" placeholder="votre@email.com">
+        </div>
+        <div class="form-field full">
+          <label>Remarque (optionnel)</label>
+          <textarea id="f-note" placeholder="Allergie, occasion spéciale, jus préférés, demande particulière…"></textarea>
+        </div>
+      </div>
+      <button class="btn-submit" onclick="submitReservation()">
+        <span>✅</span> Confirmer ma Réservation
+      </button>
+    </div>
+
+    <div class="form-success" id="formSuccess">
+      <div class="success-icon">🎉</div>
+      <h3>Réservation Confirmée !</h3>
+      <p>Merci ! Votre table est réservée chez <strong>Deh-Deh Délice</strong>.<br>Nous avons hâte de vous accueillir et de vous faire découvrir nos saveurs.</p>
+      <div class="resv-code" id="resvCode"></div>
+      <br>
+      <button class="btn-new-resv" onclick="resetReservation()">+ Nouvelle réservation</button>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<div id="contact" class="contact-strip">
+  <h3>Venez nous rendre visite 🏡</h3>
+  <p>Nous sommes ouverts du lundi au samedi — livraison disponible à Abidjan</p>
+  <div class="contact-cards">
+    <a href="tel:+2250700000000" class="contact-card"><span class="icon">📞</span> +225 07 00 00 00 00</a>
+    <a href="https://wa.me/2250700000000" class="contact-card" target="_blank"><span class="icon">💬</span> WhatsApp</a>
+    <a href="mailto:contact@dehdeh-delice.ci" class="contact-card"><span class="icon">✉️</span> Email</a>
+    <a href="#" class="contact-card"><span class="icon">📍</span> Abidjan, Côte d'Ivoire</a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Deh-Deh <em>Délice</em></div>
+  <div class="footer-links">
+    <a href="#apropos">À Propos</a>
+    <a href="#produits">Nos Jus</a>
+    <a href="#reservation">Réservation</a>
+    <a href="#contact">Contact</a>
+    <a href="ddd-admin.html" target="_blank">Admin</a>
+  </div>
+  <p>© 2024 Deh-Deh Délice · Tous droits réservés · Abidjan, Côte d'Ivoire</p>
+  <p style="margin-top:.3rem;font-size:.7rem">Jus 100% naturels · Pressés à froid · Sans conservateurs</p>
+</footer>
+
+<!-- CART DRAWER -->
+<div class="overlay" id="overlay" onclick="toggleCart()"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-hd">
+    <h3>🛒 Mon Panier</h3>
+    <button class="cart-hd-close" onclick="toggleCart()">✕</button>
+  </div>
+  <div class="cart-body" id="cartBody">
+    <div class="cart-empty-state">
+      <span class="ei">🧃</span>
+      <p>Votre panier est vide<br><small>Ajoutez vos jus favoris !</small></p>
+    </div>
+  </div>
+  <div class="cart-ft" id="cartFt" style="display:none">
+    <div class="cart-total-row">
+      <span class="ctl">Total</span>
+      <span class="cta-v" id="cartTotal">0 FCFA</span>
+    </div>
+    <button class="btn-checkout">🚚 Commander maintenant</button>
+    <button class="btn-clear" onclick="clearCart()">Vider le panier</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══ CURSOR ══ */
+const cursor = document.getElementById('cursor');
+const ring   = document.getElementById('cursorRing');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top  = e.clientY + 'px';
+  ring.style.left   = e.clientX + 'px';
+  ring.style.top    = e.clientY + 'px';
+});
+document.querySelectorAll('a,button,.card').forEach(el => {
+  el.addEventListener('mouseenter', () => { cursor.classList.add('hover'); ring.classList.add('hover'); });
+  el.addEventListener('mouseleave', () => { cursor.classList.remove('hover'); ring.classList.remove('hover'); });
+});
+
+/* ══ NAVBAR SCROLL ══ */
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+});
+
+/* ══ MOBILE NAV ══ */
+function toggleMobile(){ document.getElementById('mobileNav').classList.toggle('open'); }
+function closeMobile(){ document.getElementById('mobileNav').classList.remove('open'); }
+
+/* ══ FLOATING FRUITS ══ */
+const fruitsArr = ['🍊','🥭','🍓','🍋','🍍','🍇','🥝','🍉','🫐','🍑'];
+const ff = document.getElementById('fruitsFloat');
+fruitsArr.forEach((f,i) => {
+  const el = document.createElement('div');
+  el.className = 'fruit';
+  el.textContent = f;
+  el.style.left = (10 + Math.random()*80) + '%';
+  el.style.animationDuration = (12 + Math.random()*14) + 's';
+  el.style.animationDelay    = -(Math.random()*20) + 's';
+  el.style.fontSize = (2.5 + Math.random()*3) + 'rem';
+  ff.appendChild(el);
+});
+
+/* ══ MARQUEE ══ */
+const items = ['🍊 Jus Frais', '🥭 Fruits Tropicaux', '🌿 100% Naturel', '🍓 Pressé à Froid', '🍋 Sans Conservateur', '🍍 Fait à Abidjan', '🥝 Saveurs Ivoiriennes', '🍇 Qualité Premium'];
+const mi = document.getElementById('marqueeInner');
+[...items,...items].forEach(t => {
+  const d = document.createElement('span');
+  d.className = 'marquee-item';
+  d.innerHTML = `<span class="dot"></span>${t}`;
+  mi.appendChild(d);
+});
+
+/* ══ CART ══ */
+let cart = {};
+function addToCart(btn){
+  const card = btn.closest('.card');
+  const name=card.dataset.name, price=parseInt(card.dataset.price), emoji=card.dataset.emoji;
+  cart[name] ? cart[name].qty++ : (cart[name]={name,price,emoji,qty:1});
+  renderCart(); showToast(`${emoji} "${name}" ajouté au panier !`);
+}
+function changeQty(name,d){
+  if(!cart[name])return; cart[name].qty+=d;
+  if(cart[name].qty<=0) delete cart[name]; renderCart();
+}
+function clearCart(){ cart={}; renderCart(); }
+function renderCart(){
+  const items=Object.values(cart);
+  const qty=items.reduce((s,i)=>s+i.qty,0);
+  const amt=items.reduce((s,i)=>s+i.qty*i.price,0);
+  const badge=document.getElementById('cartBadge');
+  badge.textContent=qty; badge.classList.toggle('show',qty>0);
+  const body=document.getElementById('cartBody');
+  const ft=document.getElementById('cartFt');
+  if(!items.length){
+    body.innerHTML=`<div class="cart-empty-state"><span class="ei">🧃</span><p>Votre panier est vide<br><small>Ajoutez vos jus favoris !</small></p></div>`;
+    ft.style.display='none'; return;
+  }
+  ft.style.display='block';
+  document.getElementById('cartTotal').textContent=amt.toLocaleString('fr-FR')+' FCFA';
+  body.innerHTML=items.map(i=>`
+    <div class="cart-item-row">
+      <span class="ci-emoji">${i.emoji}</span>
+      <div class="ci-info">
+        <div class="ci-name">${i.name}</div>
+        <div class="ci-price">${i.price.toLocaleString('fr-FR')} FCFA × ${i.qty} = <strong>${(i.price*i.qty).toLocaleString('fr-FR')} FCFA</strong></div>
+      </div>
+      <div class="ci-qty">
+        <button class="ci-qty-btn" onclick="changeQty('${i.name}',-1)">−</button>
+        <span class="ci-qty-num">${i.qty}</span>
+        <button class="ci-qty-btn" onclick="changeQty('${i.name}',1)">+</button>
+      </div>
+    </div>`).join('');
+}
+function toggleCart(){
+  document.getElementById('cartDrawer').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('open');
+}
+
+/* ══ RÉSERVATION + DB ══ */
+const DB_KEY = 'dehdeh_reservations';
+function getDB(){ try{ return JSON.parse(localStorage.getItem(DB_KEY)||'[]'); }catch(e){return[];} }
+function saveDB(d){ localStorage.setItem(DB_KEY,JSON.stringify(d)); }
+function genId(){ return 'DDD-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).substr(2,4).toUpperCase(); }
+
+function submitReservation(){
+  const fname=document.getElementById('f-fname').value.trim();
+  const lname=document.getElementById('f-lname').value.trim();
+  const date=document.getElementById('f-date').value;
+  const time=document.getElementById('f-time').value;
+  const phone=document.getElementById('f-phone').value.trim();
+  const email=document.getElementById('f-email').value.trim();
+  const people=document.getElementById('f-people').value;
+  const note=document.getElementById('f-note').value.trim();
+  if(!fname||!lname||!date||!time||!phone){ showToast('⚠️ Veuillez remplir tous les champs obligatoires (*)'); return; }
+  const id=genId();
+  const resv={ id, fname, lname, fullName:fname+' '+lname, date, time, people, phone, email, note, status:'confirmée', createdAt:new Date().toISOString() };
+  const db=getDB(); db.push(resv); saveDB(db);
+  document.getElementById('reservForm').style.display='none';
+  document.getElementById('formSuccess').style.display='block';
+  document.getElementById('resvCode').textContent='N° Réservation : '+id;
+  showToast('🎉 Réservation confirmée — '+id);
+}
+function resetReservation(){
+  document.getElementById('reservForm').style.display='block';
+  document.getElementById('formSuccess').style.display='none';
+  ['f-fname','f-lname','f-date','f-time','f-phone','f-email','f-note'].forEach(id=>document.getElementById(id).value='');
+}
+
+/* ══ TOAST ══ */
+let tt;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+/* ══ SMOOTH SCROLL ══ */
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{ const t=document.querySelector(a.getAttribute('href')); if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth'});} });
+});
+
+/* ══ CARD REVEAL ══ */
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(en=>{ if(en.isIntersecting){en.target.style.animationPlayState='running';io.unobserve(en.target);} });
+},{threshold:.1});
+document.querySelectorAll('.card').forEach(c=>{c.style.animationPlayState='paused';io.observe(c);});
+</script>
+</body>
+</html>
